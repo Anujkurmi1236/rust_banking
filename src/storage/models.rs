@@ -2,6 +2,12 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use chrono::{DateTime, Utc};
 
+#[derive(Debug, Serialize, Deserialize)]
+pub enum AccountType {
+    Savings,
+    Current,
+}
+
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct User {
     pub id: i64,
@@ -19,6 +25,7 @@ pub struct User {
 pub struct Account {
     pub id: i64,
     pub user_id: i64,
+    pub account_type: AccountType,
     pub account_number: String,
     pub balance: i64, // Amount in paise
     pub currency: String,
