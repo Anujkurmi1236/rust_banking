@@ -1,7 +1,6 @@
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 use std::env;
-use crate::models::{User, Account, Transaction, Transfer};
 
 pub async fn init_pool() -> Result<PgPool, sqlx::Error> {
     let database_url = env::var("DATABASE_URL")
