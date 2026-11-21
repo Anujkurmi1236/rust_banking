@@ -16,23 +16,3 @@ pub async fn init_pool() -> Result<PgPool, sqlx::Error> {
     Ok(pool)
 }
 
-
-// use sqlx::PgPool;
-// use crate::storage::models::User;
-
-// pub async fn create_user( pool: &PgPool, input: &User ) -> sqlx::Result<User> {
-
-//     sqlx::query_as::<_, User>(
-//         "INSERT INTO users
-//         (name, username, email, password_hash)
-//         VALUES ($1, $2, $3, $4)
-//         RETURNING *"
-//     )
-//     .bind(&input.name)
-//     .bind(&input.username)
-//     .bind(&input.email)
-//     .bind(&input.password_hash)
-//     .fetch_one(pool)
-//     .await
-// }
-
