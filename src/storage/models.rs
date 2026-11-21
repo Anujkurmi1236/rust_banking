@@ -6,6 +6,14 @@ use chrono::{DateTime, Utc};
 pub enum AccountType {
     Savings,
     Current,
+    Salary,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum TransactionType {
+    Deposit,
+    Withdrawal,
+    Transfer,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
@@ -38,7 +46,7 @@ pub struct Transaction {
     pub id: i64,
     pub account_id: i64,
     pub amount: i64, // Amount in paise
-    pub transaction_type: String,
+    pub transaction_type: TransactionType,
     pub status: String,
     pub created_at: DateTime<Utc>,
 }
