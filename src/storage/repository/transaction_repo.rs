@@ -1,4 +1,4 @@
-use sql::PgPool;
+use sqlx::PgPool;
 use crate::storage::models::Transaction;
 
 pub async fn create_transaction(pool: &PgPool, input: &Transaction) -> sqlx::Result<Transaction> {

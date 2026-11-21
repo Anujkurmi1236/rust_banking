@@ -42,7 +42,10 @@ pub async fn get_account_by_number( pool: &PgPool, input: &Account) -> sqlx::Res
     .await
 }
 
-pub async fn get_accounts_by_user_id(pool: &PgPool, input: &Account) -> sqlx::Result<Account> {
+pub async fn get_accounts_by_user_id(
+    pool: &PgPool,
+    input: &Account,
+) -> sqlx::Result<Vec<Account>> {
     sqlx::query_as::<_, Account>(
         "
         SELECT * FROM accounts 

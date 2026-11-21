@@ -4,9 +4,9 @@ use crate::storage::models::Transfer;
 pub async fn create_transfer(pool: &PgPool, input: &Transfer) -> sqlx::Result<Transfer> {
     sqlx::query_as::<_, Transfer>(
         "
-        INSERT INTO transfers 
-        (sender_account_id, receiver_account_id, amount, status) 
-        VALUES ($1, $2, $3, $4) 
+        INSERT INTO transfers
+        (sender_account_id, receiver_account_id, amount, status)
+        VALUES ($1, $2, $3, $4)
         RETURNING *"
     )
     .bind(&input.sender_account_id)
@@ -20,7 +20,7 @@ pub async fn create_transfer(pool: &PgPool, input: &Transfer) -> sqlx::Result<Tr
 pub async fn get_transfer_by_id(pool: &PgPool, input: &Transfer) -> sqlx::Result<Transfer> {
     sqlx::query_as::<_, Transfer>(
         "
-        SELECT * FROM transfers 
+        SELECT * FROM transfers
         WHERE id = $1"
     )
     .bind(&input.id)
@@ -28,10 +28,13 @@ pub async fn get_transfer_by_id(pool: &PgPool, input: &Transfer) -> sqlx::Result
     .await
 }
 
-pub async fn get_transfers_by_sender_account_id(pool: &PgPool, input: &Transfer) -> sqlx::Result<Vec<Transfer>> {
+pub async fn get_transfers_by_sender_account_id(
+    pool: &PgPool,
+    input: &Transfer,
+) -> sqlx::Result<Vec<Transfer>> {
     sqlx::query_as::<_, Transfer>(
         "
-        SELECT * FROM transfers 
+        SELECT * FROM transfers
         WHERE sender_account_id = $1"
     )
     .bind(&input.sender_account_id)
