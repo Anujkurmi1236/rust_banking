@@ -1,14 +1,11 @@
+
 use tokio::net::TcpListener;
 
 use crate::network::connection;
 use crate::network::handlers::state::AppState;
 
-pub async fn start_server(
-    address: &str,
-    state: AppState,
-) -> std::io::Result<()> {
-
-    let listener = TcpListener::bind(address).await?;
+pub async fn start(state: AppState) -> std::io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:8080").await?;
 
     loop {
         let (stream, _) = listener.accept().await?;

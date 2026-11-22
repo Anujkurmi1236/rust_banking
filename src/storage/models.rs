@@ -52,6 +52,15 @@ pub struct User {
     pub created_at: DateTime<Utc>,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CreateAccount {
+    pub user_id: i64,
+    pub account_type: AccountType,
+    pub account_number: String,
+    pub balance: i64, // Amount in paise
+    pub currency: String,
+}
+
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Account {
     pub id: i64,
