@@ -49,3 +49,11 @@ pub async fn create_account(pool: &PgPool, input: CreateAccount) -> Result<Accou
 
     Err("Unable to generate a unique account number".into())
 }
+
+pub async fn check_balance(pool: &PgPool, user_id: i64) -> Result<i64, String> {
+    let balance = account_repo::get_balance_by_user_id(pool, user_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(balance)
+}
