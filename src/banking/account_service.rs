@@ -50,10 +50,20 @@ pub async fn create_account(pool: &PgPool, input: CreateAccount) -> Result<Accou
     Err("Unable to generate a unique account number".into())
 }
 
-pub async fn check_balance(pool: &PgPool, user_id: i64) -> Result<i64, String> {
-    let balance = account_repo::get_balance_by_user_id(pool, user_id)
+pub async fn check_balance(
+    pool: &PgPool,
+    user_id: i64,          // comes from auth (session/JWT) — trusted
+    account_number: i64,   // comes from the request — untrusted
+) -> Result<i64, String> {
+    let owns = account_repo::account_belongs_to_user(pool, user_id, account_number)
         .await
         .map_err(|e| e.to_string())?;
 
-    Ok(balance)
+    if !owns {
+        return Err("Account not found for this user".to_string());
+    }
+
+    account_repo::get_balance_by_account_number(pool, account_number)
+        .await
+        .map_err(|e| e.to_string())
 }
