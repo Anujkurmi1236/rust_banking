@@ -17,27 +17,27 @@ pub async fn create_transfer(pool: &PgPool, input: &Transfer) -> sqlx::Result<Tr
     .await
 }
 
-pub async fn get_transfer_by_id(pool: &PgPool, input: &Transfer) -> sqlx::Result<Transfer> {
+pub async fn get_transfer_by_id(pool: &PgPool, id: i64) -> sqlx::Result<Transfer> {
     sqlx::query_as::<_, Transfer>(
         "
         SELECT * FROM transfers
         WHERE id = $1"
     )
-    .bind(&input.id)
+    .bind(id)
     .fetch_one(pool)
     .await
 }
 
 pub async fn get_transfers_by_sender_account_id(
     pool: &PgPool,
-    input: &Transfer,
+    sender_account_id: i64,
 ) -> sqlx::Result<Vec<Transfer>> {
     sqlx::query_as::<_, Transfer>(
         "
         SELECT * FROM transfers
         WHERE sender_account_id = $1"
     )
-    .bind(&input.sender_account_id)
+    .bind(sender_account_id)
     .fetch_all(pool)
     .await
 }

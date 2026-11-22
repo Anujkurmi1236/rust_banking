@@ -17,24 +17,24 @@ pub async fn create_transaction(pool: &PgPool, input: &Transaction) -> sqlx::Res
     .await
 }
 
-pub async fn get_transaction_by_id(pool: &PgPool, input: &Transaction) -> sqlx::Result<Transaction> {
+pub async fn get_transaction_by_id(pool: &PgPool, id: i64) -> sqlx::Result<Transaction> {
     sqlx::query_as::<_, Transaction>(
         "
         SELECT * FROM transactions 
         WHERE id = $1"
     )
-    .bind(&input.id)
+    .bind(id)
     .fetch_one(pool)
     .await
 }
 
-pub async fn get_transactions_by_account_id(pool: &PgPool, input: &Transaction) -> sqlx::Result<Vec<Transaction>> {
+pub async fn get_transactions_by_account_id(pool: &PgPool, account_id: i64) -> sqlx::Result<Vec<Transaction>> {
     sqlx::query_as::<_, Transaction>(
         "
         SELECT * FROM transactions 
         WHERE account_id = $1"
     )
-    .bind(&input.account_id)
+    .bind(account_id)
     .fetch_all(pool)
     .await
 }
