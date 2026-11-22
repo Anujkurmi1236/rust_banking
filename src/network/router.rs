@@ -4,7 +4,7 @@ use std::sync::Arc;
 use crate::handlers;
 use crate::network::handlers::state::AppState;
 use crate::http::send_error;
-use crate::network::handlers::user_handler;
+use crate::network::handlers::{ user_handler, account_handler };
 use crate::network::protocol::request::Request;
 use crate::network::protocol::response::Response;
 
@@ -21,6 +21,10 @@ pub async fn route(
 
         ("POST", "/login") => {
             user_handler::login_user(state, request).await
+        }
+
+        ("POST", "/accounts") => {
+            account_handler::create_account(state, request).await
         }
 
         _ => Response {
