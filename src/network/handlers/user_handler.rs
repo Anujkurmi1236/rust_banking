@@ -1,54 +1,69 @@
-use std::net::TcpStream;
-use std::sync::Arc;
+use crate::network::handlers::state::AppState;
 
-use crate::db;
-use crate::handlers::AppState;
-use crate::http::{send_error, send_response};
-use crate::storage::models::ProductInput;
-use create::network::protocol::request::Request;
+use crate::network::protocol::request::Request;
+use crate::network::protocol::response::Response;
 
-use crate::banking::user_service::{register_user, login_user};
+use crate::banking::user_service;
+use crate::storage::models::{CreateUser, LoginUser};
 
 pub async fn create_user(
+    state: &AppState,
     request: Request,
-) -> send_response {
+) -> Response {
 
-    let result = register_user(
-        &request.body
-    ).await;
+    // Convert JSON body into CreateUser
+    let input: CreateUser = match serde_json::from_str(&request.body) {
+        Ok(data) => data,
+        Err(_) => {
+            return Response {
+                status: "400 Bad Request".into(),
+                body: r#"{"error":"Invalid request body"}"#.into(),
+            };
+        }
+    };
 
-    match result {
-        Ok(user) => send_response {
-            status_code: 201,
+    // Call service
+    match user_service::register_user(&state.db, input).await {
+
+        Ok(user) => Response {
+            status: "201 Created".into(),
             body: serde_json::to_string(&user).unwrap(),
         },
 
-        Err(_) => send_response {
-            status_code: 400,
-            body: "Unable to create user".to_string(),
+        Err(_) => Response {
+            status: "400 Bad Request".into(),
+            body: r#"{"error":"Unable to create user"}"#.into(),
         },
     }
 }
 
 pub async fn login_user(
+    state: &AppState,
     request: Request,
-) -> send_response {
+) -> Response {
 
-    let result = login_user(
-        &request.body
-    ).await;
+    // Convert JSON body into LoginUser
+    let input: LoginUser = match serde_json::from_str(&request.body) {
+        Ok(data) => data,
+        Err(_) => {
+            return Response {
+                status: "400 Bad Request".into(),
+                body: r#"{"error":"Invalid request body"}"#.into(),
+            };
+        }
+    };
 
-    match result {
-        Ok(user) => send_response {
-            status_code: 200,
+    // Call service
+    match user_service::login_user(&state.db, input).await {
+
+        Ok(user) => Response {
+            status: "200 OK".into(),
             body: serde_json::to_string(&user).unwrap(),
         },
 
-        Err(_) => send_response {
-            status_code: 401,
-            body: "Invalid credentials".to_string(),
+        Err(_) => Response {
+            status: "401 Unauthorized".into(),
+            body: r#"{"error":"Invalid credentials"}"#.into(),
         },
     }
 }
-
-

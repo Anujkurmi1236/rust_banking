@@ -33,6 +33,7 @@ pub struct LoginUser {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct UserResponse {
+    pub id: i64,
     pub username: String,
     pub email: String,
     pub created_at: DateTime<Utc>,
