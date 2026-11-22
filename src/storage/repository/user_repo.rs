@@ -1,47 +1,63 @@
 use sqlx::PgPool;
 use crate::storage::models::User;
 
-pub async fn create_user( pool: &PgPool, input: &User ) -> sqlx::Result<User> {
+pub async fn create_user(
+    pool: &PgPool,
+    username: &str,
+    email: &str,
+    password_hash: &str,
+) -> sqlx::Result<User> {
 
     sqlx::query_as::<_, User>(
-        "INSERT INTO users
+        "
+        INSERT INTO users
         (username, email, password_hash)
         VALUES ($1, $2, $3)
-        RETURNING *"
+        RETURNING *
+        "
     )
-    .bind(&input.username)
-    .bind(&input.email)
-    .bind(&input.password_hash)
+    .bind(username)
+    .bind(email)
+    .bind(password_hash)
     .fetch_one(pool)
     .await
 }
 
-pub async fn get_user_by_id( pool: &PgPool, input: &User ) -> sqlx::Result<User> {
+pub async fn get_user_by_id(
+    pool: &PgPool,
+    id: i64,
+) -> sqlx::Result<Option<User>> {
 
     sqlx::query_as::<_, User>(
         "SELECT * FROM users WHERE id = $1"
     )
-    .bind(&input.id)
-    .fetch_one(pool)
+    .bind(id)
+    .fetch_optional(pool)
     .await
 }
 
-pub async fn get_user_by_email( pool: &PgPool, input: &User ) -> sqlx::Result<User> {
+pub async fn get_user_by_email(
+    pool: &PgPool,
+    email: &str,
+) -> sqlx::Result<Option<User>> {
 
     sqlx::query_as::<_, User>(
         "SELECT * FROM users WHERE email = $1"
     )
-    .bind(&input.email)
-    .fetch_one(pool)
+    .bind(email)
+    .fetch_optional(pool)
     .await
 }
 
-pub async fn get_user_by_username( pool: &PgPool, input: &User ) -> sqlx::Result<User> {
+pub async fn get_user_by_username(
+    pool: &PgPool,
+    username: &str,
+) -> sqlx::Result<Option<User>> {
 
     sqlx::query_as::<_, User>(
         "SELECT * FROM users WHERE username = $1"
     )
-    .bind(&input.username)
-    .fetch_one(pool)
+    .bind(username)
+    .fetch_optional(pool)
     .await
 }
