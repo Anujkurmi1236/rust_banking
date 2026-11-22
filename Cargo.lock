@@ -809,6 +809,7 @@ name = "rust_banking"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "rand",
  "serde",
  "sqlx",
  "tokio",

@@ -1,14 +1,13 @@
-use sqlx::PgPool;
 use crate::storage::models::Account;
+use sqlx::PgPool;
 
-pub async fn create_account( pool: &PgPool, input: &Account) -> sqlx::Result<Account> {
-
+pub async fn create_account(pool: &PgPool, input: &Account) -> sqlx::Result<Account> {
     sqlx::query_as::<_, Account>(
         "
         INSERT INTO accounts 
         (user_id, account_number, account_type, balance, currency, status) 
         VALUES ($1, $2, $3, $4, $5, $6) 
-        RETURNING *"
+        RETURNING *",
     )
     .bind(&input.user_id)
     .bind(&input.account_number)
@@ -24,32 +23,32 @@ pub async fn get_account_by_id(pool: &PgPool, account_id: i64) -> sqlx::Result<A
     sqlx::query_as::<_, Account>(
         "
         SELECT * FROM accounts 
-        WHERE id = $1"
+        WHERE id = $1",
     )
     .bind(account_id)
     .fetch_one(pool)
     .await
 }
 
-pub async fn get_account_by_number( pool: &PgPool, account_number: i64) -> sqlx::Result<Account> {
+pub async fn get_account_by_number(
+    pool: &PgPool,
+    account_number: &str,
+) -> sqlx::Result<Option<Account>> {
     sqlx::query_as::<_, Account>(
         "
         SELECT * FROM accounts 
-        WHERE account_number = $1"
+        WHERE account_number = $1",
     )
     .bind(account_number)
-    .fetch_one(pool)
+    .fetch_optional(pool)
     .await
 }
 
-pub async fn get_accounts_by_user_id(
-    pool: &PgPool,
-    user_id: i64,
-) -> sqlx::Result<Vec<Account>> {
+pub async fn get_accounts_by_user_id(pool: &PgPool, user_id: i64) -> sqlx::Result<Vec<Account>> {
     sqlx::query_as::<_, Account>(
         "
         SELECT * FROM accounts 
-        WHERE user_id = $1"
+        WHERE user_id = $1",
     )
     .bind(user_id)
     .fetch_all(pool)
@@ -60,11 +59,9 @@ pub async fn get_balance_by_user_id(pool: &PgPool, user_id: i64) -> sqlx::Result
     sqlx::query_scalar::<_, i64>(
         "
         SELECT balance FROM accounts 
-        WHERE user_id = $1"
+        WHERE user_id = $1",
     )
     .bind(user_id)
     .fetch_one(pool)
     .await
 }
-
-
