@@ -5,6 +5,8 @@ use crate::storage::models::{
     UserResponse,
     LoginUser,
 };
+use crate::network::auth;             
+use crate::network::state::AppState; 
 
 use crate::storage::repositories::user_repo;
 
@@ -50,7 +52,7 @@ pub async fn register_user(
 }
 
 pub async fn login_user(
-    pool: &PgPool,
+    state: &AppState,
     input: LoginUser,
 ) -> Result<UserResponse, String> {
 
@@ -68,6 +70,8 @@ pub async fn login_user(
     .map_err(|e| e.to_string())? {
         return Err("Invalid password".into());
     }
+
+    auth::issue_token(user.id, &state.jwt_secret, state.jwt_expiry_hours);
 
     // Convert to API response
     Ok(UserResponse {

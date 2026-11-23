@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 chrono = { version = "0.4.45", features = ["serde"] }
+jsonwebtoken = "12.0.0"
 rand = "0.10.4"
 serde = { version = "1.0.229", features = ["derive"] }
 sqlx = { version = "0.9.1", features = ["postgres", "runtime-tokio", "macros", "migrate", "chrono"] }

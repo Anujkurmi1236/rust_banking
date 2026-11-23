@@ -10,21 +10,27 @@ use crate::network::protocol::response::Response;
 
 pub async fn route(
     state: &AppState,
-    request: Request,
+    mut request: Request,
 ) -> Response {
 
     match (request.method.as_str(), request.path.as_str()) {
+        ("POST", "/users") => return user_handler::create_user(state, request).await,
+        ("POST", "/login") => return user_handler::login_user(state, request).await,
+        _ => {}
+    }
 
-        ("POST", "/users") => {
-            user_handler::create_user(state, request).await
-        }
+    request = match crate::network::auth::auth_middleware(state, request).await {
+        Ok(r) => r,
+        Err(resp) => return resp,  
+    };
 
-        ("POST", "/login") => {
-            user_handler::login_user(state, request).await
-        }
-
+    match (request.method.as_str(), request.path.as_str()) {
         ("POST", "/accounts") => {
             account_handler::create_account(state, request).await
+        }
+
+        ("GET", "/accounts/balance") => {
+            account_handler::check_balance(state, request).await
         }
 
         _ => Response {
@@ -33,4 +39,3 @@ pub async fn route(
         },
     }
 }
-
