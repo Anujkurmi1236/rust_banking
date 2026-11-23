@@ -1,9 +1,11 @@
 use std::io::{BufRead, Read, BufReader, Write};
 use std::net::TcpStream;
-use create::network::protocol::request::Request;
+use crate::network::protocol::request::{Context, Request};
 
 pub fn parse_request(stream: &mut TcpStream) -> std::io::Result<Request> {
     let mut reader = BufReader::new(stream);
+
+    // --- request line ---
     let mut request_line = String::new();
     reader.read_line(&mut request_line)?;
 
@@ -11,31 +13,39 @@ pub fn parse_request(stream: &mut TcpStream) -> std::io::Result<Request> {
     let method = parts.next().unwrap_or("").to_string();
     let path = parts.next().unwrap_or("/").to_string();
 
-    // Read headers until an empty line is encountered
-    let mut headers = String::new();
+    // --- headers ---
+    let mut headers: HashMap<String, String> = HashMap::new();
     loop {
         let mut line = String::new();
         reader.read_line(&mut line)?;
         if line.trim().is_empty() {
-            break;
+            break; // blank line = end of headers
         }
-        headers.push_str(&line);
+        if let Some((key, value)) = line.split_once(':') {
+            headers.insert(
+                key.trim().to_lowercase(),      // lowercase for case-insensitive lookup
+                value.trim().to_string(),
+            );
+        }
     }
 
-    // Read the body if Content-Length header is present
-    let content_length = headers.lines()
-        .find(|line| line.to_lowercase().starts_with("content-length:"))
-        .and_then(|line| line.split(':').nth(1))
-        .and_then(|len| len.trim().parse::<usize>().ok())
+    // --- body (based on Content-Length) ---
+    let content_length = headers
+        .get("content-length")
+        .and_then(|len| len.parse::<usize>().ok())
         .unwrap_or(0);
 
     let mut body = vec![0; content_length];
-    reader.read_exact(&mut body)?;
+    if content_length > 0 {
+        reader.read_exact(&mut body)?;
+    }
 
     Ok(Request {
         method,
         path,
+        headers,
         body: String::from_utf8_lossy(&body).to_string(),
+        context: Context::new(), // empty — no auth yet
     })
 }
 
