@@ -61,6 +61,12 @@ pub struct CreateAccount {
     pub currency: String,
 }
 
+
+#[derive(Deserialize)]
+pub struct CheckBalanceRequest {
+    pub account_number: i64,
+}
+
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Account {
     pub id: i64,
