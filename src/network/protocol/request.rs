@@ -5,6 +5,8 @@ use std::collections::HashMap;
 pub struct Request {
     pub method: String,
     pub path: String,
+    #[serde(default)]
+    pub headers: HashMap<String, String>,
     pub body: String,
     #[serde(default)]
     pub context: Context,

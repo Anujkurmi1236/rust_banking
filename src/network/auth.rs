@@ -2,7 +2,7 @@ use chrono::{Duration, Utc};
 use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
 use serde::{Deserialize, Serialize};
 
-use crate::network::state::AppState;
+use crate::network::handlers::state::AppState;
 use crate::network::protocol::request::Request;
 use crate::network::protocol::response::Response;
 

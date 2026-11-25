@@ -53,11 +53,9 @@ pub struct User {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CreateAccount {
-    pub user_id: i64,
     pub account_type: AccountType,
-    pub account_number: String,
-    pub balance: i64, // Amount in paise
     pub currency: String,
 }
 

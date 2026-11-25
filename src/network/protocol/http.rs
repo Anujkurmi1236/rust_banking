@@ -1,5 +1,6 @@
 use std::io::{BufRead, Read, BufReader, Write};
 use std::net::TcpStream;
+use std::collections::HashMap;
 use crate::network::protocol::request::{Context, Request};
 
 pub fn parse_request(stream: &mut TcpStream) -> std::io::Result<Request> {

@@ -39,8 +39,7 @@ pub async fn login_user(state: &AppState, request: Request) -> Response {
         }
     };
 
-    // ← pass &state instead of &state.db; service returns a token String
-    match user_service::login_user(&state, input).await {
+    match user_service::login_user(state, input).await {
         Ok(token) => Response {
             status: "200 OK".into(),
             body: serde_json::json!({ "token": token }).to_string(),

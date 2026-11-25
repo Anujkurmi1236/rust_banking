@@ -3,12 +3,11 @@ use crate::storage::repository::account_repo;
 use rand::Rng;
 use sqlx::PgPool;
 
-pub async fn create_account(pool: &PgPool, input: CreateAccount) -> Result<Account, String> {
-    // Validate input
-    if input.balance < 0 {
-        return Err("Balance cannot be negative".into());
-    }
-
+pub async fn create_account(
+    pool: &PgPool,
+    user_id: i64,
+    input: CreateAccount,
+) -> Result<Account, String> {
     let mut rng = rand::thread_rng();
 
     for _ in 0..1000 {
@@ -29,10 +28,10 @@ pub async fn create_account(pool: &PgPool, input: CreateAccount) -> Result<Accou
             VALUES ($1, $2, $3, $4, $5)
             RETURNING id, user_id, account_type as "account_type: _", account_number, balance, currency, status, created_at
             "#,
-            input.user_id,
+            user_id,
             input.account_type as AccountType,
             account_number,
-            input.balance,
+            0_i64,
             input.currency,
         )
         .fetch_one(pool)

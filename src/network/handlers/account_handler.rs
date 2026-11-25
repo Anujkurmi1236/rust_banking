@@ -3,15 +3,23 @@ use crate::network::handlers::state::AppState;
 use crate::network::protocol::request::Request;
 use crate::network::protocol::response::Response;
 
-use crate::banking::{ account_service, check_balance };
-use crate::storage::models::{CreateAccount};
+use crate::banking::account_service;
+use crate::storage::models::{CheckBalanceRequest, CreateAccount};
 
 pub async fn create_account(
     state: &AppState,
     request: Request,
 ) -> Response {
+    let user_id = match request.context.user_id() {
+        Some(id) => id,
+        None => {
+            return Response {
+                status: "401 Unauthorized".into(),
+                body: r#"{"error":"User not authenticated"}"#.into(),
+            };
+        }
+    };
 
-    // Convert JSON body into CreateAccount
     let input: CreateAccount = match serde_json::from_str(&request.body) {
         Ok(data) => data,
         Err(_) => {
@@ -22,8 +30,7 @@ pub async fn create_account(
         }
     };
 
-    // Call service
-    match account_service::create_account(&state.db, input).await {
+    match account_service::create_account(&state.db, user_id, input).await {
 
         Ok(account) => Response {
             status: "201 Created".into(),

@@ -5,10 +5,10 @@ use crate::storage::models::{
     UserResponse,
     LoginUser,
 };
-use crate::network::auth;             
-use crate::network::state::AppState; 
+use crate::network::auth;
+use crate::network::handlers::state::AppState;
 
-use crate::storage::repositories::user_repo;
+use crate::storage::repository::user_repo;
 
 pub async fn register_user(
     pool: &PgPool,
@@ -45,6 +45,7 @@ pub async fn register_user(
 
     // Convert to API response
     Ok(UserResponse {
+        id: user.id,
         username: user.username,
         email: user.email,
         created_at: user.created_at,
@@ -54,10 +55,10 @@ pub async fn register_user(
 pub async fn login_user(
     state: &AppState,
     input: LoginUser,
-) -> Result<UserResponse, String> {
+) -> Result<String, String> {
 
     // Fetch user by email
-    let user = user_repo::get_user_by_email(pool, &input.email)
+    let user = user_repo::get_user_by_email(&state.db, &input.email)
         .await
         .map_err(|e| e.to_string())?
         .ok_or("User not found")?;
@@ -71,12 +72,5 @@ pub async fn login_user(
         return Err("Invalid password".into());
     }
 
-    auth::issue_token(user.id, &state.jwt_secret, state.jwt_expiry_hours);
-
-    // Convert to API response
-    Ok(UserResponse {
-        username: user.username,
-        email: user.email,
-        created_at: user.created_at,
-    })
+    auth::issue_token(user.id, &state.jwt_secret, state.jwt_expiry_hours)
 }
