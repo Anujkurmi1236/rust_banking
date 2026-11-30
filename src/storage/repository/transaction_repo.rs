@@ -100,3 +100,63 @@ pub async fn deposit(
         txn,
     ))
 }
+
+pub async fn withdraw(
+    pool: &PgPool,
+    account_id: i64,
+    amount: i64,
+) -> Result<(Account, Transaction), RepoError> {
+    if amount <= 0 {
+        return Err(RepoError::InvalidAmount(amount));
+    }
+
+    let mut tx = pool.begin().await?;
+
+    let account = sqlx::query_as::<_, Account>("SELECT * FROM accounts WHERE id = $1 FOR UPDATE")
+        .bind(account_id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(RepoError::AccountNotFound(account_id))?;
+
+    if account.status != "active" {
+        return Err(RepoError::AccountInactive(account.status));
+    }
+
+    if account.balance < amount {
+        return Err(RepoError::InsufficientFunds {
+            balance: account.balance,
+            requested: amount,
+        });
+    }
+
+    let new_balance = account.balance - amount;
+
+    sqlx::query("UPDATE accounts SET balance = $1 WHERE id = $2")
+        .bind(new_balance)
+        .bind(account_id)
+        .execute(&mut *tx)
+        .await?;
+
+    let txn = sqlx::query_as::<_, Transaction>(
+        r#"
+            INSERT INTO transactions (account_id, amount, transaction_type, status)
+            VALUES ($1, $2, $3, 'completed')
+            RETURNING *
+        "#,
+    )
+    .bind(account_id)
+    .bind(amount)
+    .bind(TransactionType::Withdrawal)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
+
+    Ok((
+        Account {
+            balance: new_balance,
+            ..account
+        },
+        txn,
+    ))
+}
