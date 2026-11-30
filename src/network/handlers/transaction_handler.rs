@@ -1,79 +1,57 @@
+use crate::banking::transaction_service::{
+    deposit as deposit_transaction, withdraw as withdraw_transaction,
+};
 use crate::network::handlers::state::AppState;
-
 use crate::network::protocol::request::Request;
 use crate::network::protocol::response::Response;
 
-use crate::banking::transaction_service::{deposit, withdraw};
-use crate::storage::models::Transaction;
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TransactionRequest {
+    account_id: i64,
+    amount: i64,
+}
 
-pub async fn deposit(
-    state: &AppState,
-    request: Request,
-) -> Response {
-    let user_id = match request.context.user_id() {
-        Some(id) => id,
-        None => {
-            return Response {
-                status: "401 Unauthorized".into(),
-                body: r#"{"error":"User not authenticated"}"#.into(),
-            };
-        }
+pub async fn deposit(state: &AppState, request: Request) -> Response {
+    let Some(user_id) = request.context.user_id() else {
+        return Response::unauthorized("User not authenticated");
     };
 
-    let transaction: Transaction = match serde_json::from_str(&request.body) {
-        Ok(data) => data,
-        Err(_) => {
-            return Response {
-                status: "400 Bad Request".into(),
-                body: r#"{"error":"Invalid request body"}"#.into(),
-            };
-        }
+    let input: TransactionRequest = match serde_json::from_str(&request.body) {
+        Ok(input) => input,
+        Err(_) => return Response::bad_request("Invalid request body"),
     };
 
-    match deposit(&state.db, user_id, transaction).await {
-        Ok(_) => Response {
-            status: "200 OK".into(),
-            body: r#"{"message":"Deposit successful"}"#.into(),
+    match deposit_transaction(&state.db, user_id, input.account_id, input.amount).await {
+        Ok(transaction) => Response {
+            status: "201 Created".into(),
+            body: serde_json::json!({ "transaction": transaction }).to_string(),
         },
-        Err(_) => Response {
-            status: "400 Bad Request".into(),
-            body: r#"{"error":"Unable to process deposit"}"#.into(),
-        },
+        Err(error) if error == "Account not found for this user" => {
+            Response::not_found("Account not found")
+        }
+        Err(_) => Response::bad_request("Unable to process deposit"),
     }
 }
 
-pub async fn withdraw(
-    state: &AppState,
-    request: Request,
-) -> Response {
-    let user_id = match request.context.user_id() {
-        Some(id) => id,
-        None => {
-            return Response {
-                status: "401 Unauthorized".into(),
-                body: r#"{"error":"User not authenticated"}"#.into(),
-            };
-        }
+pub async fn withdraw(state: &AppState, request: Request) -> Response {
+    let Some(user_id) = request.context.user_id() else {
+        return Response::unauthorized("User not authenticated");
     };
 
-    let transaction: Transaction = match serde_json::from_str(&request.body) {
-        Ok(data) => data,
-        Err(_) => {
-            return Response {
-                status: "400 Bad Request".into(),
-                body: r#"{"error":"Invalid request body"}"#.into(),
-            };
-        }
+    let input: TransactionRequest = match serde_json::from_str(&request.body) {
+        Ok(input) => input,
+        Err(_) => return Response::bad_request("Invalid request body"),
     };
 
-    match withdraw(&state.db, user_id, transaction).await {
-        Ok(_) => Response {
-            status: "200 OK".into(),
-            body: r#"{"message":"Withdrawal successful"}"#.into(),
+    match withdraw_transaction(&state.db, user_id, input.account_id, input.amount).await {
+        Ok(transaction) => Response {
+            status: "201 Created".into(),
+            body: serde_json::json!({ "transaction": transaction }).to_string(),
         },
-        Err(_) => Response {
-            status: "400 Bad Request".into(),
-            body: r#"{"error":"Unable to process withdrawal"}"#.into(),
-        },
+        Err(error) if error == "Account not found for this user" => {
+            Response::not_found("Account not found")
+        }
+        Err(_) => Response::bad_request("Unable to process withdrawal"),
     }
 }

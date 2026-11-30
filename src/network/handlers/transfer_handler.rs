@@ -1,43 +1,42 @@
+use crate::banking::transfer_service::transfer as execute_transfer;
 use crate::network::handlers::state::AppState;
-
 use crate::network::protocol::request::Request;
 use crate::network::protocol::response::Response;
 
-use crate::banking::transfer_service::transfer;
-use crate::storage::models::Transfer;
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TransferRequest {
+    sender_account_id: i64,
+    receiver_account_id: i64,
+    amount: i64,
+}
 
-pub async fn transfer(
-    state: &AppState,
-    request: Request,
-) -> Response {
-    let user_id = match request.context.user_id() {
-        Some(id) => id,
-        None => {
-            return Response {
-                status: "401 Unauthorized".into(),
-                body: r#"{"error":"User not authenticated"}"#.into(),
-            };
-        }
+pub async fn transfer(state: &AppState, request: Request) -> Response {
+    let Some(user_id) = request.context.user_id() else {
+        return Response::unauthorized("User not authenticated");
     };
 
-    let transfer_data: Transfer = match serde_json::from_str(&request.body) {
-        Ok(data) => data,
-        Err(_) => {
-            return Response {
-                status: "400 Bad Request".into(),
-                body: r#"{"error":"Invalid request body"}"#.into(),
-            };
-        }
+    let input: TransferRequest = match serde_json::from_str(&request.body) {
+        Ok(input) => input,
+        Err(_) => return Response::bad_request("Invalid request body"),
     };
 
-    match transfer(&state.db, user_id, transfer_data).await {
-        Ok(_) => Response {
-            status: "200 OK".into(),
-            body: r#"{"message":"Transfer successful"}"#.into(),
+    match execute_transfer(
+        &state.db,
+        user_id,
+        input.sender_account_id,
+        input.receiver_account_id,
+        input.amount,
+    )
+    .await
+    {
+        Ok(transfer) => Response {
+            status: "201 Created".into(),
+            body: serde_json::json!({ "transfer": transfer }).to_string(),
         },
-        Err(_) => Response {
-            status: "400 Bad Request".into(),
-            body: r#"{"error":"Unable to process transfer"}"#.into(),
-        },
+        Err(error) if error == "Account not found for this user" => {
+            Response::not_found("Sender account not found")
+        }
+        Err(_) => Response::bad_request("Unable to process transfer"),
     }
 }

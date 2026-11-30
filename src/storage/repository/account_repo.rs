@@ -46,13 +46,16 @@ pub async fn get_balance_by_user_id(pool: &PgPool, user_id: i64) -> sqlx::Result
         "
         SELECT balance FROM accounts 
         WHERE user_id = $1",
-    )   
+    )
     .bind(user_id)
     .fetch_one(pool)
     .await
 }
 
-pub async fn get_balance_by_account_number(pool: &PgPool, account_number: i64) -> sqlx::Result<i64> {
+pub async fn get_balance_by_account_number(
+    pool: &PgPool,
+    account_number: i64,
+) -> sqlx::Result<i64> {
     sqlx::query_scalar::<_, i64>(
         "
         SELECT balance FROM accounts 
@@ -77,6 +80,24 @@ pub async fn account_belongs_to_user(
     )
     .bind(user_id)
     .bind(account_number)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn account_id_belongs_to_user(
+    pool: &PgPool,
+    user_id: i64,
+    account_id: i64,
+) -> sqlx::Result<bool> {
+    sqlx::query_scalar::<_, bool>(
+        "
+        SELECT EXISTS (
+            SELECT 1 FROM accounts
+            WHERE user_id = $1 AND id = $2
+        )",
+    )
+    .bind(user_id)
+    .bind(account_id)
     .fetch_one(pool)
     .await
 }
