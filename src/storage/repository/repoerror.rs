@@ -13,6 +13,8 @@ pub enum RepoError {
     InvalidAmount(i64),
 
     BalanceOverflow,
+
+    CurrencyMismatch { from: String, to: String },
 }
 
 impl From<sqlx::Error> for RepoError {
@@ -40,6 +42,9 @@ impl std::fmt::Display for RepoError {
             Self::SameAccount => formatter.write_str("Cannot transfer to the same account"),
             Self::InvalidAmount(amount) => write!(formatter, "Invalid amount: {amount}"),
             Self::BalanceOverflow => formatter.write_str("Account balance would overflow"),
+            Self::CurrencyMismatch { from, to } => {
+                write!(formatter, "Currency mismatch: from={from}, to={to}")
+            }
         }
     }
 }
