@@ -8,6 +8,8 @@ pub enum RepoError {
 
     AccountInactive(String),
 
+    SameAccount,
+
     InvalidAmount(i64),
 
     BalanceOverflow,
@@ -35,6 +37,7 @@ impl std::fmt::Display for RepoError {
             Self::AccountInactive(status) => {
                 write!(formatter, "Account is not active (status: {status})")
             }
+            Self::SameAccount => formatter.write_str("Cannot transfer to the same account"),
             Self::InvalidAmount(amount) => write!(formatter, "Invalid amount: {amount}"),
             Self::BalanceOverflow => formatter.write_str("Account balance would overflow"),
         }
