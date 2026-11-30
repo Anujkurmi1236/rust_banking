@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
+use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
 
 use crate::network::handlers::state::AppState;
@@ -12,34 +12,20 @@ pub struct Claims {
     pub exp: usize,
 }
 
-pub fn issue_token(
-    user_id: i64,
-    secret: &[u8],
-    expiry_hours: i64,
-) -> Result<String, String> {
+pub fn issue_token(user_id: i64, secret: &[u8], expiry_hours: i64) -> Result<String, String> {
     let exp = (Utc::now() + Duration::hours(expiry_hours)).timestamp() as usize;
-    encode(
-        &Header::default(),
-        &Claims { user_id, exp },
-        &EncodingKey::from_secret(secret),
-    )
-    .map_err(|e| e.to_string())
+    let key = EncodingKey::from_secret(secret).map_err(|e| e.to_string())?;
+    encode(&Header::default(), &Claims { user_id, exp }, &key).map_err(|e| e.to_string())
 }
 
 pub fn verify_token(token: &str, secret: &[u8]) -> Result<Claims, String> {
-    decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(secret),
-        &Validation::default(),
-    )
-    .map(|d| d.claims)
-    .map_err(|e| e.to_string())
+    let key = DecodingKey::from_secret(secret).map_err(|e| e.to_string())?;
+    decode::<Claims>(token, &key, &Validation::default())
+        .map(|d| d.claims)
+        .map_err(|e| e.to_string())
 }
 
-pub async fn auth_middleware(
-    state: &AppState,
-    mut request: Request,
-) -> Result<Request, Response> {
+pub async fn auth_middleware(state: &AppState, mut request: Request) -> Result<Request, Response> {
     let token = request
         .headers
         .get("authorization")

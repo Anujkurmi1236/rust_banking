@@ -1,6 +1,6 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use chrono::{DateTime, Utc};
 
 #[derive(Debug, Serialize, Deserialize, sqlx::Type)]
 #[sqlx(type_name = "account_type")]
@@ -59,10 +59,9 @@ pub struct CreateAccount {
     pub currency: String,
 }
 
-
 #[derive(Deserialize)]
 pub struct CheckBalanceRequest {
-    pub account_number: i64,
+    pub account_number: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]

@@ -6,10 +6,7 @@ use crate::network::protocol::response::Response;
 use crate::banking::account_service;
 use crate::storage::models::{CheckBalanceRequest, CreateAccount};
 
-pub async fn create_account(
-    state: &AppState,
-    request: Request,
-) -> Response {
+pub async fn create_account(state: &AppState, request: Request) -> Response {
     let user_id = match request.context.user_id() {
         Some(id) => id,
         None => {
@@ -31,7 +28,6 @@ pub async fn create_account(
     };
 
     match account_service::create_account(&state.db, user_id, input).await {
-
         Ok(account) => Response {
             status: "201 Created".into(),
             body: serde_json::to_string(&account).unwrap(),
@@ -65,7 +61,7 @@ pub async fn check_balance(state: &AppState, request: Request) -> Response {
         }
     };
 
-    match account_service::check_balance(&state.db, user_id, req.account_number).await {
+    match account_service::check_balance(&state.db, user_id, &req.account_number).await {
         Ok(balance) => Response {
             status: "200 OK".into(),
             body: serde_json::json!({ "balance": balance }).to_string(),

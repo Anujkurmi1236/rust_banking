@@ -8,7 +8,7 @@ pub struct Request {
     #[serde(default)]
     pub headers: HashMap<String, String>,
     pub body: String,
-    #[serde(default)]
+    #[serde(skip)]
     pub context: Context,
 }
 
