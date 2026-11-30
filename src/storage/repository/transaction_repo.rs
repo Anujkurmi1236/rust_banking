@@ -1,5 +1,7 @@
 use sqlx::PgPool;
 use crate::storage::models::Transaction;
+use crate::storage::models::Account;
+use crate::storage::models::TransactionType;
 
 pub async fn create_transaction(pool: &PgPool, input: &Transaction) -> sqlx::Result<Transaction> {
     sqlx::query_as::<_, Transaction>(
