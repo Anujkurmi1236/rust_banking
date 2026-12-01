@@ -43,3 +43,25 @@ pub async fn auth_middleware(state: &AppState, mut request: Request) -> Result<R
     request.context.insert_user_id(claims.user_id);
     Ok(request)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{issue_token, verify_token};
+
+    #[test]
+    fn issued_token_verifies_with_the_same_secret() {
+        let secret = b"a-test-secret-that-is-long-enough";
+        let token = issue_token(42, secret, 1).expect("token should be issued");
+        let claims = verify_token(&token, secret).expect("token should verify");
+
+        assert_eq!(claims.user_id, 42);
+    }
+
+    #[test]
+    fn issued_token_does_not_verify_with_another_secret() {
+        let token = issue_token(42, b"a-test-secret-that-is-long-enough", 1)
+            .expect("token should be issued");
+
+        assert!(verify_token(&token, b"a-different-test-secret-that-is-long").is_err());
+    }
+}
